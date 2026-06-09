@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boroko UC Youth Quiz</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: radial-gradient(circle at top left, #1e3a8a, #0f172a 40%, #111827 100%);
+      color: #fff;
+      text-align: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      animation: pulseBg 12s ease-in-out infinite;
+    }
+
+    /* Login Screen */
+    #loginScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(180deg, rgba(15,23,42,0.75), rgba(15,23,42,0.55)), url('churchphoto.jpg') center/cover no-repeat;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #loginScreen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.14), transparent 18%),
+                  radial-gradient(circle at 80% 15%, rgba(245,158,11,0.2), transparent 18%),
+                  radial-gradient(circle at 50% 80%, rgba(59,130,246,0.16), transparent 22%);
+      pointer-events: none;
+    }
+
+    #loginScreen.hidden {
+      display: none;
+    }
+
+    .login-container {
+      position: relative;
+      background: rgba(15, 23, 42, 0.28);
+      border: 2px solid rgba(56, 189, 248, 0.95);
+      border-radius: 24px;
+      padding: 42px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+      max-width: 540px;
+      color: #f8fafc;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .login-container::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(96,165,250,0.08), transparent 40%, rgba(248, 113, 113, 0.08));
+      pointer-events: none;
+    }
+
+    .login-container h1 {
+      color: #38bdf8;
+      font-size: 42px;
+      margin-bottom: 16px;
+      text-shadow: 0 0 14px rgba(56,189,248,0.7);
+      animation: floatText 4s ease-in-out infinite;
+    }
+
+    .login-container p {
+      color: #cbd5e1;
+      font-size: 16px;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .login-buttons {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .login-buttons button {
+      min-width: 140px;
+      background: linear-gradient(135deg, #38bdf8 0%, #8b5cf6 100%);
+      box-shadow: 0 10px 20px rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .login-buttons button.danger {
+      background: linear-gradient(135deg, #fb7185 0%, #f97316 100%);
+    }
+
+    .login-container img {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Quiz Screen */
+    #quizScreen {
+      display: none;
+      padding: 18px 16px;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #0f172a 100%);
+      animation: themeShift 18s ease-in-out infinite alternate;
+    }
+
+    #quizScreen.active {
+      display: block;
+    }
+
+    .round-screen {
+      display: none;
+      min-height: 100vh;
+      padding: 30px 18px;
+      color: white;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .round-screen.active {
+      display: block;
+    }
+
+    .round-panel {
+      max-width: 900px;
+      margin: 0 auto 28px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      backdrop-filter: blur(12px);
+    }
+
+    .round-title {
+      font-size: 42px;
+      margin-bottom: 18px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 18px rgba(255,255,255,0.35);
+    }
+
+    .round-description {
+      font-size: 18px;
+      margin-bottom: 24px;
+      color: rgba(255,255,255,0.88);
+      line-height: 1.6;
+    }
+
+    .rules-list {
+      text-align: left;
+      display: inline-block;
+      margin: 0 auto 28px;
+      padding: 0;
+      list-style: none;
+      max-width: 620px;
+    }
+
+    .rules-list li {
+      margin-bottom: 12px;
+      padding-left: 28px;
+      position: relative;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .rules-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #ffe082;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .round-start-btn {
+      min-width: 220px;
+      padding: 18px 28px;
+      font-size: 20px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #111827;
+      font-weight: 800;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.18);
+      margin-bottom: 28px;
+    }
+
+    .round-scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .round-card {
+      background: rgba(255,255,255,0.12);
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.18);
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    .round-card h3 {
+      margin-bottom: 10px;
+      font-size: 16px;
+      color: #f8fafc;
+    }
+
+    .round-card .score-value {
+      font-size: 36px;
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .round-blue {
+      background: radial-gradient(circle at top center, #3b82f6 0%, #1e3a8a 100%);
+    }
+
+    .round-green {
+      background: radial-gradient(circle at top center, #22c55e 0%, #0f5d3f 100%);
+    }
+
+    .round-red {
+      background: radial-gradient(circle at top center, #ef4444 0%, #88111d 100%);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .quiz-header {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: white;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+    }
+
+    .quiz-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.18), transparent 20%),
+                  radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.16), transparent 18%);
+      pointer-events: none;
+    }
+
+    .quiz-header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 18px rgba(15, 23, 42, 0.4);
+    }
+
+    .quiz-header .part-info {
+      font-size: 16px;
+      opacity: 0.95;
+    }
+
+    .timer-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff3e0;
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    #timer {
+      font-size: 32px;
+      font-weight: bold;
+      color: #d32f2f;
+      min-width: 60px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 20px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      margin: 0 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4caf50, #45a049);
+      transition: width 0.3s ease;
+    }
+
+    .question-section {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 24px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .question-timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .question-timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      min-width: 180px;
+    }
+
+    .question-timer-box .timer-label {
+      font-size: 14px;
+      color: #1565c0;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .question-timer-box #questionTimerDisplay {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0d47a1;
+    }
+
+    .question-start-btn {
+      min-width: 160px;
+    }
+
+    .timer-expired {
+      width: 100%;
+      color: #c62828;
+      font-weight: 700;
+      text-align: right;
+      font-size: 14px;
+    }
+
+    .question-number {
+      color: #1976d2;
+      font-size: 14px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    #question {
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 25px;
+      font-weight: 500;
+    }
+
+    .options-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      background: #f5f5f5;
+      border: 2px solid #ddd;
+      padding: 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      color: #333;
+    }
+
+    .option-btn:hover {
+      background: #e3f2fd;
+      border-color: #1976d2;
+      transform: translateY(-2px);
+    }
+
+    .option-btn.correct {
+      background: #4caf50;
+      color: white;
+      border-color: #45a049;
+    }
+
+    .option-btn.incorrect {
+      background: #f44336;
+      color: white;
+      border-color: #da190b;
+    }
+
+    .option-btn.disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .scoreboard h2 {
+      color: #1976d2;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .scores-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .score-card {
+      background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+      padding: 14px;
+      border-radius: 10px;
+      border: 2px solid #ddd;
+      transition: all 0.3s ease;
+      min-height: 108px;
+    }
+
+    .score-card.leading {
+      background: linear-gradient(135deg, #fff176 0%, #fdd835 100%);
+      border-color: #fbc02d;
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .score-card h3 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .score-value {
+      font-size: 32px;
+      font-weight: bold;
+      color: #1976d2;
+    }
+
+    .score-card.leading .score-value {
+      color: #f57f17;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .group-lifelines {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 15px;
+    }
+
+    .lifeline-btn {
+      background: #0288d1;
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lifeline-btn:hover {
+      background: #0277bd;
+      transform: translateY(-1px);
+    }
+
+    .lifeline-btn .used-badge {
+      display: inline-block;
+      margin-left: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #0288d1;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 2px 8px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .lifeline-btn.used .used-badge,
+    .lifeline-btn.disabled .used-badge {
+      opacity: 1;
+    }
+
+    .lifeline-btn.disabled {
+      background: #9e9e9e;
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+
+    .hint-message {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      color: #1e88e5;
+      font-size: 16px;
+      padding: 10px 15px;
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .answer-screen {
+      display: none;
+      margin: 20px auto;
+      max-width: 720px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      border: 2px solid #1565c0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    .answer-screen.visible {
+      display: block;
+    }
+
+    .answer-screen p {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .overlay-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 9999;
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay-screen.active {
+      display: flex;
+    }
+
+    .overlay-box {
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 22px;
+      padding: 28px;
+      width: min(720px, 100%);
+      box-shadow: 0 20px 55px rgba(15, 23, 42, 0.35);
+      text-align: center;
+      border: 2px solid #fbbf24;
+    }
+
+    .overlay-box h2 {
+      font-size: 30px;
+      margin-bottom: 16px;
+      color: #111827;
+    }
+
+    .overlay-box p {
+      color: #334155;
+      font-size: 18px;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .overlay-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .overlay-box button {
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .tie-box {
+      width: min(820px, 100%);
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 28px;
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      border: 2px solid #fde68a;
+      margin: 0 auto 20px;
+    }
+
+    .tie-box h1 {
+      font-size: 44px;
+      margin-bottom: 16px;
+      color: #fef3c7;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.8);
+    }
+
+    .tie-box .tie-info {
+      font-size: 18px;
+      margin-bottom: 18px;
+      color: #e2e8f0;
+    }
+
+    .tie-box .tie-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .tie-box button {
+      border-radius: 14px;
+      min-width: 140px;
+      font-size: 16px;
+    }
+
+    .tie-box select {
+      width: 100%;
+      max-width: 320px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid #fbbf24;
+      font-size: 16px;
+      margin-top: 14px;
+      background: rgba(255,255,255,0.96);
+      color: #111827;
+    }
+
+    .steal-screen .timer-count {
+      font-size: 48px;
+      font-weight: 800;
+      color: #dc2626;
+      margin-bottom: 16px;
+    }
+
+    .dock-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .dock-buttons button {
+      background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+      font-size: 14px;
+      padding: 12px 14px;
+    }
+
+    .victory-word-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 12px;
+    }
+
+    .bouncing-word {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fbbf24;
+      text-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      animation: bounceFade 2.5s ease-in-out infinite;
+      opacity: 0;
+    }
+
+    .bouncing-word:nth-child(1) { animation-delay: 0s; }
+    .bouncing-word:nth-child(2) { animation-delay: 0.25s; }
+    .bouncing-word:nth-child(3) { animation-delay: 0.5s; }
+    .bouncing-word:nth-child(4) { animation-delay: 0.75s; }
+    .bouncing-word:nth-child(5) { animation-delay: 1s; }
+    .bouncing-word:nth-child(6) { animation-delay: 1.25s; }
+
+    .winner-glow {
+      animation: glowPulse 1s ease-in-out infinite;
+      color: #ffeb3b;
+      text-shadow: 0 0 12px #ffe082, 0 0 24px #ffeb3b;
+    }
+
+    .beat {
+      transform: scale(1.05);
+      text-shadow: 0 0 20px #ffe082, 0 0 36px #ffeb3b;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(1); text-shadow: 0 0 12px #ffe082, 0 0 24px #ffeb3b; }
+      50% { transform: scale(1.05); text-shadow: 0 0 20px #ffeb3b, 0 0 34px #ffd54f; }
+    }
+
+    @keyframes bounceFade {
+      0% { opacity: 0; transform: translateY(0) scale(0.95); }
+      20% { opacity: 1; transform: translateY(-12px) scale(1.05); }
+      60% { opacity: 1; transform: translateY(8px) scale(1); }
+      100% { opacity: 0; transform: translateY(0) scale(0.95); }
+    }
+
+    @keyframes sideBounce {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(10px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes themeShift {
+      0% { background: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #0f172a 100%); }
+      50% { background: linear-gradient(135deg, #0b1120 0%, #1e3a8a 45%, #1e293b 100%); }
+      100% { background: linear-gradient(135deg, #111827 0%, #2563eb 45%, #0e172f 100%); }
+    }
+
+    @keyframes pulseBg {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    @keyframes floatText {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Fullscreen Mode */
+    :root:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    :-webkit-full-screen {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    :fullscreen {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    html:fullscreen,
+    html:-webkit-full-screen,
+    html:-moz-full-screen,
+    html:-ms-fullscreen {
+      width: 100vw !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+    }
+
+    body:fullscreen,
+    body:-webkit-full-screen,
+    body:-moz-full-screen,
+    body:-ms-fullscreen {
+      width: 100vw !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #loginScreen:fullscreen,
+    #loginScreen:-webkit-full-screen,
+    #quizScreen:fullscreen,
+    #quizScreen:-webkit-full-screen,
+    #victoryScreen:fullscreen,
+    #victoryScreen:-webkit-full-screen {
+      width: 100vw !important;
+      height: 100vh !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    /* Group Buttons */
+    .group-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 18px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      align-items: center;
+    }
+
+    .group-buttons h3 {
+      grid-column: 1 / -1;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .status-message {
+      grid-column: 1 / -1;
+      color: #333;
+      font-size: 16px;
+      text-align: center;
+      margin-top: 10px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      background: #e8f5e9;
+      border: 1px solid #c8e6c9;
+    }
+
+    /* Victory Screen */
+    #victoryScreen {
+      display: none;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff6f00 0%, #e65100 100%);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #victoryScreen.active {
+      display: flex;
+    }
+
+    .victory-container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      max-width: 600px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .victory-container h1 {
+      font-size: 48px;
+      color: #d32f2f;
+      margin-bottom: 20px;
+      animation: bounce 1s ease-in-out infinite;
+    }
+
+    .victory-container h2 {
+      font-size: 32px;
+      color: #1976d2;
+      margin-bottom: 10px;
+    }
+
+    .victory-container .score-display {
+      font-size: 24px;
+      color: #666;
+      margin: 20px 0;
+    }
+
+    .victory-message {
+      font-size: 20px;
+      color: #333;
+      margin: 20px 0;
+      line-height: 1.6;
+    }
+
+    .final-scoreboard {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 22px;
+      border-radius: 16px;
+      margin: 24px 0;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+    }
+
+    .final-scoreboard h3 {
+      color: #111827;
+      margin-bottom: 18px;
+      font-size: 24px;
+    }
+
+    .final-scores {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .final-score-item {
+      background: #fff9c4;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 18px;
+      color: #111827;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .final-score-item.winner {
+      background: linear-gradient(135deg, #ffecb3 0%, #ffeb3b 100%);
+      color: #b45309;
+      border: 2px solid #f59e0b;
+    }
+
+    .final-score-item.winner {
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      font-weight: bold;
+      color: #d32f2f;
+    }
+
+    /* Buttons */
+    button {
+      background: #4caf50;
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover {
+      background: #45a049;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: #1976d2;
+    }
+
+    button.secondary:hover {
+      background: #1565c0;
+    }
+
+    button.danger {
+      background: #f44336;
+    }
+
+    button.danger:hover {
+      background: #da190b;
+    }
+
+    button.disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Animations */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .pulse {
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    /* Confetti */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .options-container {
+        grid-template-columns: 1fr;
+      }
+
+      .scores-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .group-buttons {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .final-scores {
+        grid-template-columns: 1fr;
+      }
+
+      .login-container h1 {
+        font-size: 28px;
+      }
+
+      .victory-container h1 {
+        font-size: 36px;
+      }
+
+      .victory-container h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <div class="login-container">
+      <img src="logo.png" alt="Boroko UC Logo" onerror="this.style.display='none'">
+      <h1>🙏 Boroko UC Youth Quiz 🙏</h1>
+      <p>Test your knowledge in Bible, PNG Facts, and Riddles!</p>
+      <p style="font-size: 14px; color: #666;">Time Limit: 30 minutes | 4 Groups Competing</p>
+      <div class="login-buttons">
+        <button onclick="startQuiz()">Enter Quiz</button>
+        <button class="danger" onclick="window.close()">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round 1 Intro Screen -->
+  <div id="round1Screen" class="round-screen round-blue">
+    <div class="round-panel">
+      <div class="round-title">Round 1 – Bible Questions</div>
+      <div class="round-description">Get the Bible teams ready! Each group will select 2 representatives and every voice should be heard.</div>
+      <ul class="rules-list">
+        <li>8 questions total</li>
+        <li>Each group selects 2 representatives</li>
+        <li>Everyone must answer at least once</li>
+        <li>Wrong answers can be stolen within 10 seconds</li>
+        <li>Each correct answer = 10 points</li>
+        <li>Randomly shouting answers = points deducted (strictly enforced)</li>
+      </ul>
+      <button class="round-start-btn" onclick="startRound(1)">START ROUND 1</button>
+      <div class="round-scoreboard">
+        <div class="round-card" data-score-group="1"><h3>Educational</h3><div class="score-value">0</div></div>
+        <div class="round-card" data-score-group="2"><h3>Recreational</h3><div class="score-value">0</div></div>
+        <div class="round-card" data-score-group="3"><h3>Devotion</h3><div class="score-value">0</div></div>
+        <div class="round-card" data-score-group="4"><h3>Service</h3><div class="score-value">0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round 2 Intro Screen -->
+  <div id="round2Screen" class="round-screen round-green">
+    <div class="round-panel">
+      <div class="round-title">Round 2 – PNG General Knowledge</div>
+      <div class="round-description">Show what you know about Papua New Guinea. One representative from each group answers with the same round rules.</div>
+      <ul class="rules-list">
+        <li>4 questions total</li>
+        <li>Each group selects 1 representative</li>
+        <li>Same rules as Round 1 (10-second steal, 10 points per correct answer)</li>
+        <li>Randomly shouting answers = points deducted (strictly enforced)</li>
+      </ul>
+      <button class="round-start-btn" onclick="startRound(2)">START ROUND 2</button>
+      <div class="round-scoreboard">
+        <div class="round-card" data-score-group="1"><h3>Educational</h3><div class="score-value">0</div></div>
+        <div class="round-card" data-score-group="2"><h3>Recreational</h3><div class="score-value">0</div></div>
+        <div class="round-card" data-score-group="3"><h3>Devotion</h3><div class="score-value">0</div></div>
+        <div class="round-card" data-score-group="4"><h3>Service</h3><div class="score-value">0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round 3 Intro Screen -->
+  <div id="round3Screen" class="round-screen round-red">
+    <div class="round-panel">
+      <div class="round-title">Round 3 – Fast Mic Round</div>
+      <div class="round-description">Everyone returns to their groups. The first person with the mic answers fast for the win.</div>
+      <ul class="rules-list">
+        <li>4 questions total</li>
+        <li>Everyone returns to their groups</li>
+        <li>Whoever grabs the mic first answers</li>
+        <li>Correct answer = 10 points</li>
+        <li>Randomly shouting answers = points deducted (strictly enforced)</li>
+        <li>The individual with the highest score wins</li>
+      </ul>
+      <button class="round-start-btn" onclick="startRound(3)">START ROUND 3</button>
+      <div class="round-scoreboard">
+        <div class="round-card" data-score-group="1"><h3>Educational</h3><div class="score-value">0</div></div>
+        <div class="round-card" data-score-group="2"><h3>Recreational</h3><div class="score-value">0</div></div>
+        <div class="round-card" data-score-group="3"><h3>Devotion</h3><div class="score-value">0</div></div>
+        <div class="round-card" data-score-group="4"><h3>Service</h3><div class="score-value">0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quizScreen">
+    <div class="quiz-header">
+      <h1>📚 Boroko UC Youth Quiz</h1>
+      <div class="part-info">
+        <span id="partInfo">Part 1: Bible Knowledge</span> | 
+        <span id="questionCount">Question 1 of 16</span>
+      </div>
+    </div>
+
+    <div class="timer-section">
+      <div>
+        <button class="secondary" onclick="pauseQuiz()">⏸ Pause</button>
+        <button class="secondary" onclick="resumeQuiz()">▶ Resume</button>
+      </div>
+      <div id="timer">30:00</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Scoreboard -->
+    <div class="scoreboard">
+      <h2>📊 Live Scoreboard</h2>
+      <div class="scores-grid">
+        <div class="score-card" id="scoreCard1">
+          <h3>Educational</h3>
+          <div class="score-value" id="score1">0</div>
+          <div class="group-lifelines">
+            <button class="lifeline-btn" id="fiftyBtn1" onclick="useFiftyFifty(1)">50/50<span class="used-badge">Used</span></button>
+            <button class="lifeline-btn" id="hintBtn1" onclick="useHint(1)">Hint<span class="used-badge">Used</span></button>
+          </div>
+        </div>
+        <div class="score-card" id="scoreCard2">
+          <h3>Recreational</h3>
+          <div class="score-value" id="score2">0</div>
+          <div class="group-lifelines">
+            <button class="lifeline-btn" id="fiftyBtn2" onclick="useFiftyFifty(2)">50/50<span class="used-badge">Used</span></button>
+            <button class="lifeline-btn" id="hintBtn2" onclick="useHint(2)">Hint<span class="used-badge">Used</span></button>
+          </div>
+        </div>
+        <div class="score-card" id="scoreCard3">
+          <h3>Devotion</h3>
+          <div class="score-value" id="score3">0</div>
+          <div class="group-lifelines">
+            <button class="lifeline-btn" id="fiftyBtn3" onclick="useFiftyFifty(3)">50/50<span class="used-badge">Used</span></button>
+            <button class="lifeline-btn" id="hintBtn3" onclick="useHint(3)">Hint<span class="used-badge">Used</span></button>
+          </div>
+        </div>
+        <div class="score-card" id="scoreCard4">
+          <h3>Service</h3>
+          <div class="score-value" id="score4">0</div>
+          <div class="group-lifelines">
+            <button class="lifeline-btn" id="fiftyBtn4" onclick="useFiftyFifty(4)">50/50<span class="used-badge">Used</span></button>
+            <button class="lifeline-btn" id="hintBtn4" onclick="useHint(4)">Hint<span class="used-badge">Used</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Question Section -->
+    <div class="question-section">
+      <div class="question-number" id="questionNumber">Question 1</div>
+      <div id="question">Loading question...</div>
+      <div class="question-timer-row">
+        <div class="question-timer-box">
+          <span class="timer-label">Question Timer</span>
+          <div id="questionTimerDisplay">00:30</div>
+        </div>
+        <button class="secondary question-start-btn" id="questionTimerStartBtn" onclick="startQuestionTimer()">Start Timer</button>
+        <div id="questionTimerStatus" class="timer-expired"></div>
+      </div>
+      <div class="options-container" id="optionsContainer"></div>
+    </div>
+
+    <div id="hintMessage" class="hint-message" style="display:none;"></div>
+
+    <div id="answerScreen" class="answer-screen">
+      <p id="answerScreenText">Answer selected.</p>
+      <button class="secondary" onclick="backToQuestion()">← Back to Question</button>
+    </div>
+
+    <div id="stealScreen" class="overlay-screen steal-screen">
+      <div class="overlay-box">
+        <h2>Steal Opportunity!</h2>
+        <p>Other groups get 10 seconds to steal 10 points after a wrong answer.</p>
+        <div class="timer-count" id="stealTimerDisplay">10</div>
+        <div class="overlay-buttons" id="stealButtons"></div>
+        <button class="secondary" onclick="closeStealScreen()">Close</button>
+      </div>
+    </div>
+
+    <div id="tieBreakerScreen" class="overlay-screen tie-breaker-screen">
+      <div class="tie-box">
+        <h1>Tie Breaker Round</h1>
+        <p class="tie-info">Final tie breaker question: Who is the only person in the Bible who had no father, no mother, was never born, but died and was buried in a unique piece of real estate?</p>
+        <div id="tieGroups" class="tie-info"></div>
+        <div class="tie-actions">
+          <select id="tieGroupSelect"></select>
+          <button class="secondary" onclick="markTieBreakerAnswer(true)">Correct</button>
+          <button class="danger" onclick="markTieBreakerAnswer(false)">Wrong</button>
+        </div>
+        <p id="tieStatus" class="tie-info"></p>
+      </div>
+    </div>
+
+    <!-- Group Answer Buttons -->
+    <div class="group-buttons">
+      <h3>Which group answered correctly?</h3>
+      <button onclick="awardPoints(1, 10)">✓ Educational Correct</button>
+      <button onclick="awardPoints(2, 10)">✓ Recreational Correct</button>
+      <button onclick="awardPoints(3, 10)">✓ Devotion Correct</button>
+      <button onclick="awardPoints(4, 10)">✓ Service Correct</button>
+      <div class="dock-buttons">
+        <button onclick="dockPoints(1)">Dock Educational -5</button>
+        <button onclick="dockPoints(2)">Dock Recreational -5</button>
+        <button onclick="dockPoints(3)">Dock Devotion -5</button>
+        <button onclick="dockPoints(4)">Dock Service -5</button>
+      </div>
+      <div id="statusMessage" class="status-message">Select an answer and then press the group button for the team that answered.</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="secondary" onclick="nextQuestion()">➡ Next Question</button>
+      <button class="danger" onclick="exitQuiz()">🚪 Exit Quiz</button>
+    </div>
+  </div>
+
+  <!-- Victory Screen -->
+  <div id="victoryScreen">
+    <div class="victory-container">
+      <div class="victory-word-row">
+        <span class="bouncing-word">Bula</span>
+        <span class="bouncing-word">Jambo</span>
+        <span class="bouncing-word">Bondia</span>
+        <span class="bouncing-word">Aloha</span>
+        <span class="bouncing-word">Namaste</span>
+        <span class="bouncing-word">Shalom</span>
+      </div>
+      <h1>🎉 CHAMPIONS! 🎉</h1>
+      <h2 id="winnerText">Winner!</h2>
+      <div class="score-display" id="winnerScore">Score: 0</div>
+      <div class="victory-message">
+        <p>Congratulations Boroko UC Youth!</p>
+        <p>🏆 Champions 🏆</p>
+      </div>
+      <div class="final-scoreboard">
+        <h3>Final Scores</h3>
+        <div class="final-scores">
+          <div class="final-score-item" id="final1">Educational: 0</div>
+          <div class="final-score-item" id="final2">Recreational: 0</div>
+          <div class="final-score-item" id="final3">Devotion: 0</div>
+          <div class="final-score-item" id="final4">Service: 0</div>
+        </div>
+      </div>
+      <div style="margin-top: 20px;">
+        <button onclick="restartQuiz()">🔄 Play Again</button>
+        <button class="danger" onclick="window.close()">Exit</button>
+      </div>
+    </div>
+    <canvas id="confetti"></canvas>
+  </div>
+
+  <script>
+    // ============ QUESTIONS DATABASE ============
+    const questions = [
+      // Part 1: Bible Knowledge (8 questions)
+      {
+        part: 1,
+        q: "Who was the oldest person mentioned in the Bible?",
+        options: ["Noah", "Methuselah", "Abraham", "Adam"],
+        answer: "Methuselah"
+      },
+      {
+        part: 1,
+        q: "How many books are in the Old Testament?",
+        options: ["39", "27", "66", "40"],
+        answer: "39"
+      },
+      {
+        part: 1,
+        q: "Which prophet confronted King Ahab and the prophets of Baal on Mount Carmel?",
+        options: ["Elijah", "Elisha", "Isaiah", "Jeremiah"],
+        answer: "Elijah"
+      },
+      {
+        part: 1,
+        q: "In which city were followers of Jesus first called 'Christians'?",
+        options: ["Jerusalem", "Antioch", "Rome", "Corinth"],
+        answer: "Antioch"
+      },
+      {
+        part: 1,
+        q: "Who wrote most of the Psalms?",
+        options: ["Solomon", "David", "Moses", "Asaph"],
+        answer: "David"
+      },
+      {
+        part: 1,
+        q: "What was the name of Abraham's wife?",
+        options: ["Sarah", "Rebecca", "Rachel", "Leah"],
+        answer: "Sarah"
+      },
+      {
+        part: 1,
+        q: "How many plagues did God send upon Egypt?",
+        options: ["10", "7", "5", "9"],
+        answer: "10"
+      },
+      {
+        part: 1,
+        q: "What does the word Exodus mean?",
+        options: ["Disaster", "Harmony", "Promise", "Departure"],
+        answer: "Departure"
+      },
+      // Part 2: PNG General Knowledge (4 questions)
+      {
+        part: 2,
+        q: "What is the capital city of Papua New Guinea?",
+        options: ["Lae", "Port Moresby", "Madang", "Goroka"],
+        answer: "Port Moresby"
+      },
+      {
+        part: 2,
+        q: "PNG gained independence in which year?",
+        options: ["1970", "1975", "1980", "1985"],
+        answer: "1975"
+      },
+      {
+        part: 2,
+        q: "Which bird is featured on the PNG national flag?",
+        options: ["Cassowary", "Bird of Paradise", "Eagle", "Parrot"],
+        answer: "Bird of Paradise"
+      },
+      {
+        part: 2,
+        q: "Which is the highest mountain in PNG?",
+        options: ["Mt. Hagen", "Mt. Wilhelm", "Mt. Giluwe", "Mt. Lamington"],
+        answer: "Mt. Wilhelm"
+      },
+      // Part 3: Bible Riddles (4 questions)
+      {
+        part: 3,
+        q: "Riddle: I was swallowed by a big fish but lived to tell the tale. Who am I?",
+        options: ["Jonah", "Moses", "Paul", "Peter"],
+        answer: "Jonah"
+      },
+      {
+        part: 3,
+        q: "Riddle: I was sold by my brothers, but later saved them from famine. Who am I?",
+        options: ["Joseph", "Jacob", "Esau", "Daniel"],
+        answer: "Joseph"
+      },
+      {
+        part: 3,
+        q: "Riddle: I led the Israelites out of Egypt, but never entered the Promised Land. Who am I?",
+        options: ["Joshua", "Moses", "Aaron", "Caleb"],
+        answer: "Moses"
+      },
+      {
+        part: 3,
+        q: "Riddle: I betrayed Jesus with a kiss. Who am I?",
+        options: ["Judas", "Peter", "Thomas", "John"],
+        answer: "Judas"
+      }
+    ];
+
+    // ============ GLOBAL VARIABLES ============
+    let currentQuestion = 0;
+    let currentRound = 1;
+    let scores = [0, 0, 0, 0];
+    let totalTime = 30 * 60; // 30 minutes in seconds
+    let timeRemaining = totalTime;
+    let timerInterval = null;
+    let questionTimeRemaining = 30;
+    let questionTimerInterval = null;
+    let paused = false;
+    let quizActive = true;
+    let lastAnsweredCorrectly = null;
+    let lastAnsweredChoice = null;
+    let questionAnswered = false;
+    let attemptedChoices = [];
+    let wrongAnswerGroup = null;
+    let stealTimeout = null;
+    let stealTimerInterval = null;
+    let tieBreakerCandidates = [];
+    const groupNames = ['Educational', 'Recreational', 'Devotion', 'Service'];
+    let groupLifelines = groupNames.map(() => ({ fifty: true, hint: true }));
+    let victoryBeatInterval = null;
+    const hints = [
+      'He lived 969 years and is the oldest person mentioned in the Bible.',
+      'The Old Testament contains 39 books.',
+      'The prophet Elijah confronted Ahab and the prophets of Baal.',
+      'Followers of Jesus were first called Christians in Antioch.',
+      'King David wrote the majority of the Psalms.',
+      'Abraham’s wife was Sarah.',
+      'Peter denied Jesus three times before the rooster crowed.',
+      'The shortest verse in the Bible is “Jesus wept.”',
+      'The capital city of Papua New Guinea is Port Moresby.',
+      'Papua New Guinea gained independence in 1975.',
+      'The Bird of Paradise appears on the PNG national flag.',
+      'Mount Wilhelm is the highest peak in Papua New Guinea.',
+      'This man was swallowed by a big fish and lived to tell the tale: Jonah.',
+      'He was sold by his brothers and later saved them from famine: Joseph.',
+      'He led Israel out of Egypt but did not enter the Promised Land: Moses.',
+      'The disciple who betrayed Jesus with a kiss was Judas.'
+    ];
+
+    // ============ AUDIO ============
+    const sounds = {
+      ding: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj=='),
+      buzzer: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBg=='),
+      victory: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBg=='),
+      question30: new Audio('30.mp3'),
+      stealCue: new Audio('10.mp3')
+    };
+
+    // Try to load actual sound files if available
+    try {
+      sounds.ding.src = 'ding.mp3';
+      sounds.buzzer.src = 'buzzer.mp3';
+      sounds.victory.src = 'victory.mp3';
+      sounds.stealCue.src = '10.mp3';
+    } catch (e) {
+      // Use fallback sounds
+    }
+
+    // ============ MAIN FUNCTIONS ============
+    function hideAllScreens() {
+      ['loginScreen', 'round1Screen', 'round2Screen', 'round3Screen', 'quizScreen', 'victoryScreen'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('active');
+        }
+      });
+    }
+
+    function showRoundScreen(round) {
+      hideAllScreens();
+      const roundScreen = document.getElementById(`round${round}Screen`);
+      if (roundScreen) {
+        roundScreen.classList.add('active');
+      }
+      currentRound = round;
+      updateScoreboard();
+    }
+
+    function startQuiz() {
+      currentRound = 1;
+      currentQuestion = 0;
+      scores = [0, 0, 0, 0];
+      timeRemaining = totalTime;
+      groupLifelines = groupNames.map(() => ({ fifty: true, hint: true }));
+      document.getElementById('loginScreen').classList.add('hidden');
+      hideAllScreens();
+      showRoundScreen(1);
+      resetQuestionTimer();
+      updateTimerDisplay();
+      updateScoreboard();
+      startTimer();
+      requestFullscreen();
+    }
+
+    function startRound(round) {
+      currentRound = round;
+      currentQuestion = round === 1 ? 0 : round === 2 ? 8 : 12;
+      hideAllScreens();
+      document.getElementById('quizScreen').classList.add('active');
+      loadQuestion();
+    }
+
+    function requestFullscreen() {
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().catch(err => console.log('Fullscreen request failed:', err));
+      } else if (elem.mozRequestFullScreen) {
+        elem.mozRequestFullScreen().catch(err => console.log('Fullscreen request failed:', err));
+      } else if (elem.webkitRequestFullscreen) {
+        elem.webkitRequestFullscreen().catch(err => console.log('Fullscreen request failed:', err));
+      } else if (elem.msRequestFullscreen) {
+        elem.msRequestFullscreen().catch(err => console.log('Fullscreen request failed:', err));
+      }
+    }
+
+    function exitFullscreen() {
+      if (document.fullscreenElement || document.mozFullScreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(err => console.log('Exit fullscreen failed:', err));
+        } else if (document.mozCancelFullScreen) {
+          document.mozCancelFullScreen().catch(err => console.log('Exit fullscreen failed:', err));
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen().catch(err => console.log('Exit fullscreen failed:', err));
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen().catch(err => console.log('Exit fullscreen failed:', err));
+        }
+      }
+    }
+
+    function resetQuestionTimer() {
+      clearInterval(questionTimerInterval);
+      questionTimerInterval = null;
+      questionTimeRemaining = 30;
+      const display = document.getElementById('questionTimerDisplay');
+      if (display) {
+        display.innerText = formatTime(questionTimeRemaining);
+      }
+      const status = document.getElementById('questionTimerStatus');
+      if (status) {
+        status.innerText = '';
+      }
+      const startBtn = document.getElementById('questionTimerStartBtn');
+      if (startBtn) {
+        startBtn.disabled = false;
+        startBtn.classList.remove('disabled');
+        startBtn.innerText = 'Start Timer';
+      }
+    }
+
+    function startQuestionTimer() {
+      if (questionTimerInterval || questionTimeRemaining <= 0) {
+        return;
+      }
+      const startBtn = document.getElementById('questionTimerStartBtn');
+      if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.classList.add('disabled');
+        startBtn.innerText = 'Running...';
+      }
+      const audio = sounds.question30;
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+      questionTimerInterval = setInterval(() => {
+        questionTimeRemaining -= 1;
+        const display = document.getElementById('questionTimerDisplay');
+        if (display) {
+          display.innerText = formatTime(questionTimeRemaining);
+        }
+        if (questionTimeRemaining <= 0) {
+          clearInterval(questionTimerInterval);
+          questionTimerInterval = null;
+          const status = document.getElementById('questionTimerStatus');
+          if (status) {
+            status.innerText = 'Time is up!';
+          }
+          document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.disabled = true;
+            btn.classList.add('disabled');
+          });
+        }
+      }, 1000);
+    }
+
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function loadQuestion() {
+      if (currentQuestion >= questions.length) {
+        showVictoryScreen();
+        return;
+      }
+
+      resetQuestionTimer();
+      resetAnswerSelection();
+      closeStealScreen();
+      closeTieBreakerScreen();
+      document.getElementById('hintMessage').style.display = 'none';
+
+      const q = questions[currentQuestion];
+      const questionNum = currentQuestion + 1;
+
+      wrongAnswerGroup = null;
+      questionAnswered = false;
+      lastAnsweredCorrectly = null;
+      lastAnsweredChoice = null;
+      attemptedChoices = [];
+
+      // Update part info
+      const partNames = {
+        1: 'Part 1: Bible Questions',
+        2: 'Part 2: PNG General Knowledge',
+        3: 'Part 3: Fast Mic Round'
+      };
+      document.getElementById('partInfo').innerText = partNames[q.part];
+      document.getElementById('questionCount').innerText = `Question ${questionNum} of ${questions.length}`;
+      document.getElementById('questionNumber').innerText = `Question ${questionNum}`;
+      document.getElementById('statusMessage').innerText = 'Select an answer and then press the group button for the team that answered.';
+
+      // Update progress
+      const progress = (currentQuestion / questions.length) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+
+      // Load question
+      document.getElementById('question').innerText = q.q;
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.innerText = opt;
+        btn.className = 'option-btn';
+        btn.onclick = () => selectAnswer(opt);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(choice) {
+      if (questionAnswered) {
+        return;
+      }
+
+      const q = questions[currentQuestion];
+      const correct = q.answer === choice;
+      lastAnsweredChoice = choice;
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        if (btn.innerText === choice) {
+          if (correct) {
+            btn.classList.add('correct');
+          } else {
+            btn.classList.add('incorrect');
+          }
+        }
+        if (!btn.classList.contains('removed')) {
+          btn.disabled = false;
+        }
+      });
+
+      if (correct) {
+        document.querySelectorAll('.option-btn').forEach(btn => {
+          if (btn.innerText === q.answer) {
+            btn.classList.add('correct');
+          }
+          if (!btn.classList.contains('removed')) {
+            btn.classList.add('disabled');
+            btn.disabled = true;
+          }
+        });
+
+        sounds.ding.play().catch(() => {});
+        lastAnsweredCorrectly = true;
+        updateStatus('Correct answer selected. Press the group button for the team that answered.');
+        showAnswerScreen('Correct answer! Press the group button for the team that answered or go back to review.');
+      } else {
+        const selectedButton = Array.from(document.querySelectorAll('.option-btn')).find(btn => btn.innerText === choice);
+        if (selectedButton) {
+          selectedButton.classList.add('incorrect');
+          selectedButton.disabled = true;
+        }
+
+        attemptedChoices.push(choice);
+        sounds.buzzer.play().catch(() => {});
+        lastAnsweredCorrectly = false;
+        updateStatus('Incorrect answer. Triggering a steal screen for other groups to win 10 points.');
+        showAnswerScreen('Incorrect answer. The steal screen will appear so another team can buzz in for 10 points.');
+        setTimeout(() => {
+          showStealScreen();
+        }, 500);
+      }
+    }
+
+    function getGroupName(group) {
+      return groupNames[group - 1] || `Group ${group}`;
+    }
+
+    function dockPoints(group) {
+      scores[group - 1] = Math.max(0, scores[group - 1] - 5);
+      updateScoreboard();
+      updateStatus(`${getGroupName(group)} had 5 points docked for calling out. Stay focused!`);
+    }
+
+    function showStealScreen() {
+      closeStealScreen();
+      const screen = document.getElementById('stealScreen');
+      const stealButtons = document.getElementById('stealButtons');
+      const timerDisplay = document.getElementById('stealTimerDisplay');
+      if (!screen || !stealButtons || !timerDisplay) return;
+
+      stealButtons.innerHTML = '';
+      timerDisplay.innerText = '10';
+
+      const availableGroups = groupNames.map((name, index) => index + 1);
+      availableGroups.forEach(group => {
+        const btn = document.createElement('button');
+        btn.innerText = `Steal ${getGroupName(group)}`;
+        btn.onclick = () => {
+          scores[group - 1] += 10;
+          updateScoreboard();
+          updateStatus(`${getGroupName(group)} stole the question and earned 10 points!`);
+          closeStealScreen();
+          questionAnswered = true;
+        };
+        stealButtons.appendChild(btn);
+      });
+
+      screen.classList.add('active');
+      sounds.stealCue.currentTime = 0;
+      sounds.stealCue.play().catch(() => {});
+
+      let timeLeft = 10;
+      stealTimerInterval = setInterval(() => {
+        timeLeft -= 1;
+        timerDisplay.innerText = String(timeLeft);
+        if (timeLeft <= 0) {
+          closeStealScreen();
+          updateStatus('Steal time ended. Move on to the next question.');
+        }
+      }, 1000);
+    }
+
+    function closeStealScreen() {
+      const screen = document.getElementById('stealScreen');
+      if (screen) {
+        screen.classList.remove('active');
+      }
+      if (stealTimerInterval) {
+        clearInterval(stealTimerInterval);
+        stealTimerInterval = null;
+      }
+      if (stealTimeout) {
+        clearTimeout(stealTimeout);
+        stealTimeout = null;
+      }
+    }
+
+    function showTieBreakerScreen(winners) {
+      tieBreakerCandidates = [...winners];
+      const screen = document.getElementById('tieBreakerScreen');
+      const select = document.getElementById('tieGroupSelect');
+      const groups = document.getElementById('tieGroups');
+      const status = document.getElementById('tieStatus');
+      if (!screen || !select || !groups || !status) return;
+
+      screen.classList.add('active');
+      status.innerText = '';
+      groups.innerText = `Tied groups: ${winners.map(g => getGroupName(g)).join(', ')}`;
+      select.innerHTML = winners.map(group => `<option value="${group}">${getGroupName(group)}</option>`).join('');
+      updateStatus('Tie breaker active. Choose a group and mark the final answer correct or wrong.');
+    }
+
+    function markTieBreakerAnswer(isCorrect) {
+      const select = document.getElementById('tieGroupSelect');
+      const status = document.getElementById('tieStatus');
+      if (!select || !status) return;
+      const selectedGroup = Number(select.value);
+      if (!selectedGroup) {
+        alert('Choose a tied group first.');
+        return;
+      }
+
+      if (isCorrect) {
+        scores[selectedGroup - 1] += 10;
+        updateScoreboard();
+        closeTieBreakerScreen();
+        updateStatus(`${getGroupName(selectedGroup)} answered correctly in the tie breaker and wins!`);
+        showVictoryScreen(true);
+      } else {
+        tieBreakerCandidates = tieBreakerCandidates.filter(g => g !== selectedGroup);
+        if (tieBreakerCandidates.length === 0) {
+          status.innerText = 'All tied groups missed. The quiz ends tied.';
+          setTimeout(() => closeTieBreakerScreen(), 1500);
+          showVictoryScreen(true);
+        } else {
+          status.innerText = `${getGroupName(selectedGroup)} missed. Choose another tied group.`;
+          select.innerHTML = tieBreakerCandidates.map(group => `<option value="${group}">${getGroupName(group)}</option>`).join('');
+        }
+      }
+    }
+
+    function closeTieBreakerScreen() {
+      const screen = document.getElementById('tieBreakerScreen');
+      if (screen) {
+        screen.classList.remove('active');
+      }
+    }
+
+    function stopQuestionTimer() {
+      if (questionTimerInterval) {
+        clearInterval(questionTimerInterval);
+        questionTimerInterval = null;
+      }
+      const startBtn = document.getElementById('questionTimerStartBtn');
+      if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.classList.add('disabled');
+        startBtn.innerText = 'Stopped';
+      }
+      const audio = sounds.question30;
+      if (audio && !audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    }
+
+    function awardPoints(group, points) {
+      if (lastAnsweredChoice === null) {
+        alert('Please select an answer first!');
+        return;
+      }
+
+      if (questionAnswered) {
+        alert('This question has already been scored. Move to the next question.');
+        return;
+      }
+
+      if (!lastAnsweredCorrectly) {
+        alert('That answer was incorrect. Use the steal screen or choose a new option first.');
+        return;
+      }
+
+      stopQuestionTimer();
+      scores[group - 1] += points;
+      updateScoreboard();
+      questionAnswered = true;
+      updateStatus(`${getGroupName(group)} earned ${points} points! Proceed to the next question.`);
+      setTimeout(() => {
+        nextQuestion();
+      }, 500);
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion === 8) {
+        document.getElementById('quizScreen').classList.remove('active');
+        showRoundScreen(2);
+        return;
+      }
+      if (currentQuestion === 12) {
+        document.getElementById('quizScreen').classList.remove('active');
+        showRoundScreen(3);
+        return;
+      }
+      if (currentQuestion >= questions.length) {
+        showVictoryScreen();
+        return;
+      }
+      loadQuestion();
+    }
+
+    function updateScoreboard() {
+      const maxScore = Math.max(...scores);
+      for (let i = 0; i < 4; i++) {
+        const scoreId = document.getElementById('score' + (i + 1));
+        if (scoreId) {
+          scoreId.innerText = scores[i];
+        }
+        const card = document.getElementById('scoreCard' + (i + 1));
+        if (card) {
+          card.classList.remove('leading');
+          if (scores[i] === maxScore && maxScore > 0) {
+            card.classList.add('leading');
+          }
+        }
+        document.querySelectorAll(`[data-score-group="${i + 1}"]`).forEach(el => {
+          const value = el.querySelector('.score-value');
+          if (value) {
+            value.innerText = scores[i];
+          }
+        });
+      }
+    }
+
+    function showAnswerScreen(message) {
+      const screen = document.getElementById('answerScreen');
+      document.getElementById('answerScreenText').innerText = message;
+      screen.classList.add('visible');
+    }
+
+    function hideAnswerScreen() {
+      const screen = document.getElementById('answerScreen');
+      screen.classList.remove('visible');
+    }
+
+    function resetAnswerSelection() {
+      lastAnsweredChoice = null;
+      lastAnsweredCorrectly = null;
+      questionAnswered = false;
+      attemptedChoices = [];
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        if (!btn.classList.contains('removed')) {
+          btn.classList.remove('correct', 'incorrect', 'disabled');
+          btn.disabled = false;
+        }
+      });
+      updateStatus('Select an answer and then press the group button for the team that answered.');
+      hideAnswerScreen();
+    }
+
+    function useFiftyFifty(group) {
+      if (questionAnswered) {
+        return;
+      }
+      const groupIndex = group - 1;
+      if (!groupLifelines[groupIndex].fifty) {
+        return;
+      }
+      const q = questions[currentQuestion];
+      const wrongButtons = Array.from(document.querySelectorAll('.option-btn')).filter(btn => btn.innerText !== q.answer && !btn.classList.contains('removed'));
+      let removedCount = 0;
+      while (removedCount < 2 && wrongButtons.length > 0) {
+        const index = Math.floor(Math.random() * wrongButtons.length);
+        const removed = wrongButtons.splice(index, 1)[0];
+        removed.classList.add('removed', 'disabled');
+        removed.disabled = true;
+        removed.style.visibility = 'hidden';
+        removedCount++;
+      }
+      groupLifelines[groupIndex].fifty = false;
+      const btn = document.getElementById(`fiftyBtn${group}`);
+      if (btn) {
+        btn.classList.add('disabled', 'used');
+        btn.disabled = true;
+      }
+      updateStatus(`${getGroupName(group)} used 50/50. Two incorrect answers have been removed.`);
+    }
+
+    function useHint(group) {
+      if (questionAnswered) {
+        return;
+      }
+      const groupIndex = group - 1;
+      if (!groupLifelines[groupIndex].hint) {
+        return;
+      }
+      const hint = hints[currentQuestion] || 'Think carefully about the question.';
+      groupLifelines[groupIndex].hint = false;
+      const hintMessage = document.getElementById('hintMessage');
+      hintMessage.innerText = `Hint for ${getGroupName(group)}: ${hint}`;
+      hintMessage.style.display = 'block';
+      const btn = document.getElementById(`hintBtn${group}`);
+      if (btn) {
+        btn.classList.add('disabled', 'used');
+        btn.disabled = true;
+      }
+      updateStatus(`${getGroupName(group)} used a hint. Review it and choose carefully.`);
+    }
+
+    function backToQuestion() {
+      resetAnswerSelection();
+    }
+
+    function startVictoryBeat() {
+      const winnerTextElem = document.getElementById('winnerText');
+      if (victoryBeatInterval) {
+        clearInterval(victoryBeatInterval);
+      }
+      victoryBeatInterval = setInterval(() => {
+        winnerTextElem.classList.toggle('beat');
+      }, 600);
+    }
+
+    function updateStatus(message) {
+      const status = document.getElementById('statusMessage');
+      if (status) {
+        status.innerText = message;
+      }
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        if (!paused && quizActive) {
+          timeRemaining--;
+          updateTimerDisplay();
+
+          if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            showVictoryScreen();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      document.getElementById('timer').innerText = 
+        `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+    }
+
+    function pauseQuiz() {
+      paused = true;
+    }
+
+    function resumeQuiz() {
+      paused = false;
+    }
+
+    function exitQuiz() {
+      if (confirm('Are you sure you want to exit the quiz?')) {
+        exitFullscreen();
+        setTimeout(() => {
+          window.location.reload();
+        }, 300);
+      }
+    }
+
+    function showVictoryScreen(forceVictory = false) {
+      quizActive = false;
+      clearInterval(timerInterval);
+
+      const maxScore = Math.max(...scores);
+      const winners = scores
+        .map((score, index) => ({ score, group: index + 1 }))
+        .filter(entry => entry.score === maxScore)
+        .map(entry => entry.group);
+
+      if (winners.length > 1 && !forceVictory) {
+        showTieBreakerScreen(winners);
+        return;
+      }
+
+      document.getElementById('quizScreen').classList.remove('active');
+      document.getElementById('victoryScreen').classList.add('active');
+
+      const winnerText = winners.length === 1
+        ? `${getGroupName(winners[0])} Wins!`
+        : `Groups ${winners.map(g => getGroupName(g)).join(' & ')} Win Together!`;
+
+      const winnerTextElem = document.getElementById('winnerText');
+      winnerTextElem.innerText = winnerText;
+      winnerTextElem.classList.add('winner-glow');
+      document.getElementById('winnerScore').innerText = `Score: ${maxScore}`;
+
+      for (let i = 0; i < 4; i++) {
+        const elem = document.getElementById('final' + (i + 1));
+        elem.innerText = `${getGroupName(i + 1)}: ${scores[i]}`;
+        elem.classList.toggle('winner', winners.includes(i + 1));
+      }
+
+      sounds.victory.play().catch(() => {});
+      launchConfetti();
+      startVictoryBeat();
+    }
+
+    function restartQuiz() {
+      if (victoryBeatInterval) {
+        clearInterval(victoryBeatInterval);
+        victoryBeatInterval = null;
+      }
+      exitFullscreen();
+      closeTieBreakerScreen();
+      closeStealScreen();
+      currentQuestion = 0;
+      scores = [0, 0, 0, 0];
+      timeRemaining = totalTime;
+      paused = false;
+      quizActive = true;
+      clearInterval(questionTimerInterval);
+      questionTimerInterval = null;
+
+      document.getElementById('victoryScreen').classList.remove('active');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('quizScreen').classList.remove('active');
+      document.getElementById('hintMessage').style.display = 'none';
+      const winnerTextElem = document.getElementById('winnerText');
+      if (winnerTextElem) {
+        winnerTextElem.classList.remove('winner-glow', 'beat');
+      }
+    }
+
+    // ============ CONFETTI ANIMATION ============
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const particleCount = 150;
+      const colors = ['#FFD700', '#FF6347', '#00CED1', '#32CD32', '#FF69B4', '#1976d2'];
+
+      class Particle {
+        constructor() {
+          this.x = Math.random() * canvas.width;
+          this.y = -10;
+          this.vx = (Math.random() - 0.5) * 12;
+          this.vy = Math.random() * 6 + 4;
+          this.size = Math.random() * 8 + 3;
+          this.color = colors[Math.floor(Math.random() * colors.length)];
+          this.opacity = 1;
+          this.rotation = Math.random() * 360;
+          this.rotationSpeed = (Math.random() - 0.5) * 10;
+        }
+
+        draw() {
+          ctx.save();
+          ctx.globalAlpha = this.opacity;
+          ctx.fillStyle = this.color;
+          ctx.translate(this.x, this.y);
+          ctx.rotate((this.rotation * Math.PI) / 180);
+          ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+          ctx.restore();
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.vy += 0.3;
+          this.opacity -= 0.015;
+          this.rotation += this.rotationSpeed;
+        }
+      }
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let particle of particles) {
+          particle.update();
+          particle.draw();
+        }
+        if (particles.some(p => p.opacity > 0)) {
+          requestAnimationFrame(animate);
+        }
+      }
+      animate();
+    }
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Initialize
+    updateTimerDisplay();
+  </script>
+</body>
+</html>
